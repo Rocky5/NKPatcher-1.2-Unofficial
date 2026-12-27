@@ -181,6 +181,15 @@
    - (1.2 U11) GPF_FIELD tambien escribe, tras AvSetDisplayMode con un modo
      de definicion estandar en un Conexant, los registros del NV2A 680680h
      = C6ED0h y 680684h = 20Dh, como Cerbios 2.4.2 (el 5101 pone 610h y 1).
+   - (1.2 U24, prueba, quitado en la U25) FULLMODE = 1 en nkpatcher.ini:
+     GPF_FULLMODE para todos los juegos. No arreglaba nada.
+   - (1.2 U25) REPEATMODE (nkpatcher.ini, REPEAT_MODE en config.inc, 1 por
+     defecto): patchav llama dos veces seguidas a AvSetDisplayMode con lo
+     mismo; la segunda es "mismo modo" (atajo del kernel). Arregla la imagen
+     revuelta ("scrambled", como dice Rocky5) de algunos juegos en 480p en
+     una v1.6 (Serious Sam, Fable, Panzer Dragoon Orta...) lanzados desde un
+     dash, que se veian bien tras un IGR al juego. Ya no hacen falta los
+     "480p Game Loaders" de Rocky5 (CDX / EvoX / PD1).
  * GAME_DEBUG (1.2 U07, solo pruebas, necesita GAME_PATCHES): log en
    E:\NKP12\video_log.txt de los XBE arrancados, las lecturas de XC_VIDEO
    y las llamadas a AvSetDisplayMode de los juegos; LED naranja / rojo.
@@ -241,8 +250,9 @@
 -----------------------------------------------------------------------------
  5. VERSION, NOMBRES Y CREDITOS
 -----------------------------------------------------------------------------
- * Titulo del XBE: NKP-V12_U23 (antes U22, U21, U20, U19, U18, U17, U16, U15, U14, U13, U12, U11, U10, U09, U08, U07, U06, U05, U04, U03, U02, U01, U00, NKP-V11_U05, U05B, U05C).
- * make_nkp12.bat / make_nkp12_with_listing.bat (list_nkp12.txt).
+ * Titulo del XBE: NKP-V12_U25 (antes U24, U23, U22, U21, U20, U19, U18, U17, U16, U15, U14, U13, U12, U11, U10, U09, U08, U07, U06, U05, U04, U03, U02, U01, U00, NKP-V11_U05, U05B, U05C).
+ * make_nkp12.bat / make_nkp12_with_listing.bat (list_nkp12.txt). Desde la
+   U24 generan evoxdash.xbe (antes default.xbe).
  * Carpeta de ficheros en la Xbox: E:\NKP12\ (nkpatcher.ini y cci_log.txt).
  * Creditos en las cabeceras de los .asm, config.inc, readme.txt y en el
    texto del XBE: "NKPatcher 1.2 by soilengreen & Claude 2026" (despues

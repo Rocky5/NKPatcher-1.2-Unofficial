@@ -1,5 +1,5 @@
 --------------------
-NKPatcher 1.2 - U23
+NKPatcher 1.2 - U25
   soilengreen and Claude (Anthropic) 2026
   (basado en NKPatcher 11 Unofficial, version recortada U05)
   Todos los cambios desde la 11 U04, ordenados: CAMBIOS_1.1U04_a_1.2.txt
@@ -32,6 +32,45 @@ CREDITS
 
  If any credit is missing or wrong, please accept my apologies and let me
  know so I can correct it.
+--------------------
+Version 1.2 U25
+
+ * ARREGLO v1.6: algunos juegos en 480p (Serious Sam, Fable, Panzer Dragoon
+   Orta y los de la lista de los "480p Game Loaders" de Rocky5) salian con
+   la imagen revuelta ("scrambled") lanzados desde un dash, y bien tras un
+   IGR al juego. Con video_log.txt (U24D a U24D3) se vio que el juego pide
+   lo mismo las dos veces: la unica diferencia es que desde el dash el
+   kernel cambia el modo entero y tras el IGR toma el atajo de "mismo modo".
+ * NUEVO: REPEATMODE en nkpatcher.ini (y REPEAT_MODE en config.inc), 1 por
+   defecto: cada AvSetDisplayMode se hace dos veces seguidas con lo mismo; la
+   segunda es "mismo modo", como tras el IGR. 0 = una vez (como antes).
+   Probado en una v1.6 con Serious Sam, Fable y Panzer Dragoon Orta (bien a
+   la primera, con 480p y con 720p marcados), un juego en 720p y Kung Fu
+   Chaos (sin cambios). Ya no hacen falta los loaders de Rocky5.
+ * QUITADA la clave FULLMODE de la U24 (no arreglaba nada). GPF_FULLMODE
+   sigue en la tabla de juegos.
+ * NKPConfig 2.20 o superior tiene la opcion REPEATMODE.
+ * Titulo del XBE NKP-V12_U25.
+
+--------------------
+Version 1.2 U24 (prueba)
+
+ * NUEVO (prueba): clave FULLMODE en nkpatcher.ini (se pone a mano, NKPConfig
+   aun no la tiene). FULLMODE = 1 da GPF_FULLMODE a todos los juegos: cada
+   vez que un juego cambia de modo de video, el kernel programa el chip de
+   video entero en vez de tomar el atajo "ya estoy en este modo". Sirve para
+   probar los juegos que se ven mal en una v1.6 sin el "480p Game Loader"
+   (CDX / EvoX / PD1) de Rocky5. FULLMODE = 0 (o sin la clave) = como antes,
+   solo los juegos de la tabla de gamepatch.asm.
+   Los juegos que vayan bien se pasaran a la tabla por Title ID.
+ * Kung Fu Chaos sigue con GPF_NOFORCE (FULLMODE solo anade el modo
+   completo, no quita nada de la tabla).
+ * Comprobado en emulador: lectura de la clave (0, 1, valor malo, al final de
+   un ini largo) y la marca en el gancho de los juegos.
+ * make_nkp12.bat y make_nkp12_with_listing.bat generan evoxdash.xbe (antes
+   default.xbe).
+ * Titulo del XBE NKP-V12_U24.
+
 --------------------
 Version 1.2 U23
 
@@ -500,7 +539,7 @@ Installation
 
  * Just put all the files in any directory of your choice
    edit the config.inc and config_runtime.inc to your liking and run the make file's
-   the output will be default.xbe (habibi signed)
+   the output will be evoxdash.xbe (habibi signed)
     Note;
 	There is a config_runtime.inc,
 	 that is the file you edit to get a runtime config file for NKP11.

@@ -26,6 +26,9 @@
 ;;;   LED_DUALBOOT  = ORANGE       led in dual boot (replaces ALTDASH_LED_COLOR)
 ;;;   DASH_DUALBOOT = E:\dashboards\evox\default.xbe
 ;;;                                first dash, tray open (replaces OPEN_PATH)
+;;;   REPEATMODE    = 1            1 = every AvSetDisplayMode is done twice
+;;;                                (the scrambled picture of some games in
+;;;                                480p on a v1.6), 0 = once (1.2 U25)
 ;;;   IGR_DASH      = 67CD         IGR combos (1.2 U12), one hex digit per
 ;;;   IGR_GAME      = 467C         button (A 0, B 1, X 2, Y 3, BLACK 4,
 ;;;   IGR_FULL      = 467D         WHITE 5, LT 6, RT 7, UP 8, DOWN 9, LEFT A,
@@ -395,6 +398,15 @@ cfg_bioscheck:				; 1 check the BIOS, 0 do not (1.2 U20)
 	mov	[bios_check_on],al
 .x:	ret
 
+cfg_repeatmode:				; 1 AvSetDisplayMode twice (1.2 U25)
+%ifdef GAME_PATCHES
+	call	cfg_bit
+	jc	short .x
+	mov	[gp_repeat],al
+.x:
+%endif
+	ret
+
 cfg_dualboot:				; 1 on, 0 off
 	call	cfg_bit
 	jc	short .x
@@ -534,6 +546,7 @@ cfg_keys:
 	dd	cfg_k_dashdual,	cfg_dash_dual
 	dd	cfg_k_hdd,	cfg_hdd
 	dd	cfg_k_bioscheck, cfg_bioscheck
+	dd	cfg_k_repeatmode, cfg_repeatmode
 	dd	cfg_k_igrdash,	cfg_igr_dash
 	dd	cfg_k_igrgame,	cfg_igr_game
 	dd	cfg_k_igrfull,	cfg_igr_full
@@ -577,6 +590,7 @@ cfg_k_leddual	db 'LED_DUALBOOT',0
 cfg_k_dashdual	db 'DASH_DUALBOOT',0
 cfg_k_hdd	db 'HDD',0
 cfg_k_bioscheck	db 'BIOSCHECK',0
+cfg_k_repeatmode db 'REPEATMODE',0
 cfg_k_igrdash	db 'IGR_DASH',0
 cfg_k_igrgame	db 'IGR_GAME',0
 cfg_k_igrfull	db 'IGR_FULL',0

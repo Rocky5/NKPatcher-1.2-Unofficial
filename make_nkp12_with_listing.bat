@@ -1,5 +1,5 @@
-nasm -o default.xbe xboxapp.asm -l list_nkp12.txt
-xbedump default.xbe -habibi
-del default.xbe
-rename out.xbe default.xbe
+nasm -o evoxdash.xbe xboxapp.asm -l list_nkp12.txt
+xbedump evoxdash.xbe -habibi
+del evoxdash.xbe
+rename out.xbe evoxdash.xbe
 pause

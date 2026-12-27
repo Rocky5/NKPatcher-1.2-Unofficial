@@ -41,6 +41,18 @@
 ;;; emulator: for these modes it is the only difference in what they write
 ;;; to the hardware (273 writes); with 480p / 720p there is none.
 ;;;
+;;; Version U25: REPEATMODE (nkpatcher.ini, REPEAT_MODE in config.inc, 1 by
+;;; default). On a v1.6 some games in 480p (16 bit: Serious Sam, Fable, Panzer
+;;; Dragoon Orta...) show a scrambled picture when they are started from a
+;;; dashboard, and look right after an IGR back to the game. The only
+;;; difference is the kernel: from the dashboard AvSetDisplayMode changes
+;;; the mode in full; after the IGR the mode is the same and it takes the
+;;; short way. With REPEATMODE = 1 patchav calls AvSetDisplayMode twice
+;;; with the same values: the second call is the short way, like after the
+;;; IGR. (Before: the "480p Game Loaders" of Rocky5, CDX / EvoX / PD1, that
+;;; leave the same mode before the game.) Tested on a v1.6 with those three
+;;; games, a 720p game and Kung Fu Chaos.
+;;;
 ;;; How: the kernel export NtAllocateVirtualMemory is redirected to
 ;;; patchgame. Every game calls it when it starts (XAPI heap), before it sets
 ;;; up the video. patchgame looks at the Title ID of the XBE loaded at
@@ -125,6 +137,9 @@ installgamepatch:
 	mov	eax,[ebx+edx+KERNEL_EXPORTS.AvSetDisplayMode]
 	add	eax,80010000h
 	setcalljmptarget eax, patchgame, patchav.var_avreal, edi
+	mov	eax,[ebx+edx+KERNEL_EXPORTS.AvSetDisplayMode]
+	add	eax,80010000h
+	setcalljmptarget eax, patchgame, patchav.var_avreal2, edi
 	lea	eax,[edi+patchav-patchgame-80010000h]
 	mov	[ebx+edx+KERNEL_EXPORTS.AvSetDisplayMode],eax
 
@@ -444,7 +459,27 @@ patchav:
 	push	dword [ebp+12]
 	push	dword [ebp+8]
 	VCALL	avreal
-	push	eax			; (its result)
+	;; U25: REPEATMODE = 1, the same call again: "same mode", the short way
+	;; of the kernel (the scrambled picture of some 480p games on a v1.6).
+	call	.pc3
+.pc3:	pop	ecx
+	cmp	byte [ecx+gp_repeat-.pc3],0
+	je	short .norep
+%ifdef GAME_DEBUG
+	push	byte 0
+	push	dword [ebp+20]		; Format
+	push	dword [ebp+16]		; Mode
+	push	dword gp_msgs.rep-gp_msgs
+	call	gplog
+%endif
+	push	dword [ebp+28]
+	push	dword [ebp+24]
+	push	dword [ebp+20]
+	push	dword [ebp+16]
+	push	dword [ebp+12]
+	push	dword [ebp+8]
+	VCALL	avreal2
+.norep:	push	eax			; (its result)
 	push	ebx
 	push	ecx
 	push	edx
@@ -671,6 +706,7 @@ gp_msgs:
 .av2	db '                 (Pitch, FrameBuffer, no forzar)',0
 .full	db 'modo completo (direccion modo actual, modo que tenia, -)',0
 .field	db 'campo, opcion 15 (chip 8A/E0/0, respuesta, -)',0
+.rep	db 'REPEATMODE: otra vez (Mode, Format, -)',0
 .ramdac	db 'NV2A 680680/680684 como Cerbios (valor, valor, -)',0
 		align 4
 gp_field_logs:	dd 0
@@ -686,6 +722,9 @@ gp_fullmode:
 gp_field:
 	db	0			; 1 = option 15 answered like Cerbios
 	db	0			; (gp_noforce..here is one dword)
+gp_repeat:
+	db	REPEAT_MODE		; U25: 1 = AvSetDisplayMode twice (REPEATMODE)
+	db	0, 0, 0
 
 	align	4
 gp_table:

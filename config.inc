@@ -80,6 +80,13 @@
 ;;;   changes it.
 %define BIOS_CHECK	1
 ;;;---------------------------------------------------------------------------
+;;; REPEAT_MODE (1.2 U25, needs GAME_PATCHES): 1 = every AvSetDisplayMode is
+;;;   done twice with the same values (the second one is "same mode"). Fixes
+;;;   the scrambled picture of some games in 480p on a v1.6 Xbox (Serious
+;;;   Sam, Fable, Panzer Dragoon Orta...) without the "480p Game Loaders".
+;;;   REPEATMODE in nkpatcher.ini changes it.
+%define REPEAT_MODE	1
+;;;---------------------------------------------------------------------------
 ;;; tray boot enable (dual boot)
 %define TRAY_BOOT 
 ;;; close the tray at boot (also after tray booting the open dash)
@@ -101,7 +108,7 @@
 ;;;---------------------------------------------------------------------------
 %define DASHBOARD_PATH	DRIVE_E,'dashboards\unleashx\default.xbe'
 %define DB_PATH2 	DRIVE_E,'dashboards\evox\default.xbe'
-%define DB_PATH3 	DRIVE_F,'dashboard\default.xbe'
+%define DB_PATH3 	DRIVE_E,'apps\nkpconfig\default.xbe'
 ;;;---------------------------------------------------------------------------
 ;;;   Dashboard path for tray OPEN dash when using dual boot
 ;;;---------------------------------------------------------------------------
@@ -110,13 +117,13 @@
 ;;;
 %define OPEN_PATH      	DRIVE_E,'dashboards\evox\default.xbe'
 %define OPEN_PATH2     	DRIVE_E,'dashboards\unleashx\default.xbe'
-%define OPEN_PATH3     	DRIVE_F,'dashboard\default.xbe'
+%define OPEN_PATH3     	DRIVE_E,'apps\nkpconfig\default.xbe'
 ;;;---------------------------------------------------------------------------
 ;;;   rescue dash paths (tried in this order if no dash above is found)
 ;;;---------------------------------------------------------------------------
 %define RESCUE_DASH1	DRIVE_C_REAL,'rescuedash\default.xbe'
 %define RESCUE_DASH2	DRIVE_C,'rescuedash\default.xbe'
-%define RESCUE_DASH3	DRIVE_E,'rescuedash\default.xbe'
+%define RESCUE_DASH3	DRIVE_E,'tdata\21585554\unleashx.xbe'
 ;;;---------------------------------------------------------------------------
 ;;;   NKP12 files: folder (NKP12_DIR, must end with \) + file names
 ;;;
