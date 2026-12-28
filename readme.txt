@@ -1,5 +1,5 @@
 --------------------
-NKPatcher 1.2 - U25
+NKPatcher 1.2 - U26
   soilengreen and Claude (Anthropic) 2026
   (basado en NKPatcher 11 Unofficial, version recortada U05)
   Todos los cambios desde la 11 U04, ordenados: CAMBIOS_1.1U04_a_1.2.txt
@@ -28,10 +28,46 @@ CREDITS
  * XBpartitioner: version 3 of the partition table expected by LBA48.
  * Phoenix Bios Loader (Phoenix group, later modified by others): kept
    working by the code segment expansion of NKPatcher (xboxapp.asm).
+ * Rocky5 (XBMC4Gamers): the "480p Game Loaders" (CDX / EvoX / PD1), the
+   clue that led to REPEATMODE (the scrambled picture of some games in
+   480p on a v1.6 Xbox).
  * soilengreen and Claude (Anthropic) (2026): NKPatcher 1.2.
 
  If any credit is missing or wrong, please accept my apologies and let me
  know so I can correct it.
+--------------------
+Version 1.2 U26
+
+ * Creditos: Rocky5 (XBMC4Gamers), por los "480p Game Loaders", la pista
+   de REPEATMODE.
+ * NUEVO: UDMA en nkpatcher.ini (y UDMA_MODE en config.inc), 2 por defecto.
+   2 = el del kernel (UDMA 2, 33 MB/s): no se toca nada. 3 / 4 / 5 = UDMA 3
+   / 4 / 5 (44 / 66 / 100 MB/s) para el disco duro (maestro primario).
+ * Solo con BIOS original (o BIOSCHECK = 0) y con la bandeja CERRADA al
+   arrancar. Arrancando con la bandeja abierta siempre se queda en UDMA 2,
+   haya lo que haya en el ini (para poder corregirlo con NKPConfig).
+ * El kernel solo pone el modo UDMA en su codigo INIT (se borra tras
+   arrancar; visto en el volcado del 5101) y nunca mas, asi que NKPatcher
+   lo pone una vez en cada arranque en frio:
+     1. IDENTIFY DEVICE: si el disco no tiene el modo pedido, el mas alto
+        que tenga (si solo llega a UDMA 2, nada).
+     2. SET FEATURES 03h = 40h + modo. Si el disco dice que no, no se
+        cambia nada mas (sigue en UDMA 2).
+     3. SET FEATURES 66h: que lo mantenga tras un reset del canal (el
+        kernel lo resetea tras un error y no vuelve a poner el modo).
+     4. Controlador IDE del MCPX (PCI 0:9.0), registro 63h: C4h / C5h /
+        C6h (como el driver nForce de Linux).
+   Con las interrupciones cortadas y nIEN puesto; el DVD no se toca.
+ * CUIDADO: UDMA 3 o mas necesita un cable de 80 hilos. Con el cable
+   original de 40 hilos puede estropear los datos del disco aunque el
+   disco diga que tiene ese modo (la Xbox no puede saber que cable hay).
+ * Comprobado en emulador con un disco simulado: UDMA 2 y bandeja abierta
+   no tocan nada; modo recortado al del disco; disco que dice que no;
+   disco siempre ocupado (sale a los ~4 s sin tocar nada); lectura de la
+   clave (2 a 5, otros valores no valen).
+ * NKPConfig 2.21 o superior tiene la opcion UDMA.
+ * Titulo del XBE NKP-V12_U26.
+
 --------------------
 Version 1.2 U25
 

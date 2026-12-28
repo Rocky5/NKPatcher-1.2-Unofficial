@@ -9,6 +9,8 @@
           ->  1.2 U20 (BIOSCHECK)  ->  1.2 U21 (un solo ernie.asm, ini con NKPConfig)
           ->  1.2 U22 (nkpatcher.ini hasta 8 KB)
           ->  1.2 U23 (lecturas CCI en un hilo propio)
+          ->  1.2 U24 (evoxdash.xbe)  ->  1.2 U25 (REPEATMODE)
+          ->  1.2 U26 (UDMA)
  Desde la 1.2 cada cambio sube el numero: U01, U02...
  Se compila con NASM 0.98 (make_nkp12.bat): todos los saltos hacia delante
  llevan short/near explicito cuando hace falta.
@@ -205,6 +207,11 @@
    E:\NKP12\kernel_NNNN.bin antes de parchear (una sola vez).
  * (1.2 U07 a U20) ernie_2026.asm y make_ernie_2026_with_listing.bat junto
    al ernie.asm; desde la U21 hay un solo ernie.asm.
+ * UDMA (1.2 U26) en nkpatcher.ini y UDMA_MODE en config.inc: 2 = el del
+   kernel (por defecto), 3 / 4 / 5 = ese UDMA para el disco duro (IDENTIFY,
+   SET FEATURES 03h y 66h, registro 63h del IDE del MCPX: C4h / C5h /
+   C6h). Solo con la bandeja cerrada al arrancar: con la bandeja abierta
+   siempre UDMA 2. UDMA 3 o mas necesita un cable de 80 hilos.
  * BIOSCHECK (1.2 U20) en nkpatcher.ini y BIOS_CHECK en config.inc:
    1 = comprobar la BIOS (por defecto), 0 = no comprobarla y parchear
    siempre (con una BIOS hackeada la consola no arranca).
@@ -250,7 +257,7 @@
 -----------------------------------------------------------------------------
  5. VERSION, NOMBRES Y CREDITOS
 -----------------------------------------------------------------------------
- * Titulo del XBE: NKP-V12_U25 (antes U24, U23, U22, U21, U20, U19, U18, U17, U16, U15, U14, U13, U12, U11, U10, U09, U08, U07, U06, U05, U04, U03, U02, U01, U00, NKP-V11_U05, U05B, U05C).
+ * Titulo del XBE: NKP-V12_U26 (antes U25, U24, U23, U22, U21, U20, U19, U18, U17, U16, U15, U14, U13, U12, U11, U10, U09, U08, U07, U06, U05, U04, U03, U02, U01, U00, NKP-V11_U05, U05B, U05C).
  * make_nkp12.bat / make_nkp12_with_listing.bat (list_nkp12.txt). Desde la
    U24 generan evoxdash.xbe (antes default.xbe).
  * Carpeta de ficheros en la Xbox: E:\NKP12\ (nkpatcher.ini y cci_log.txt).
@@ -262,7 +269,9 @@
    de la BIOS), oz_paulb (LBA48), Xman954 (1.1), DUS, Team Cerbios
    (configuracion del IGR, Macrovision, ideas de GPF_FULLMODE/GPF_FIELD),
    Team Resurgent (CCI y loader Hermes), Yann Collet (LZ4), XBpartitioner,
-   Phoenix Bios Loader, y soilengreen y Claude (Anthropic) (1.2). Si falta
+   Phoenix Bios Loader, Rocky5 (XBMC4Gamers, los "480p Game Loaders", la
+   pista de REPEATMODE; desde la U26) y soilengreen y Claude (Anthropic)
+   (1.2). Si falta
    o hay mal algun credito, disculpas y avisad para corregirlo. En el
    texto del XBE se anade ' IGR config: Team Cerbios '.
 =============================================================================

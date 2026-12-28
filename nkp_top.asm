@@ -103,6 +103,7 @@ do_ad.	mov	eax,[options+12]	; open led color
 go_nkp: mov	eax, [options+8]	; nkp led color "closed"
 	mov     [igr_led+0],eax		; save igr color
 	call    set_led	 
+	call	udma_set		; 1.2 U26: UDMA 3-5 (only tray closed)
 	lea	eax,[DB1]		; first dashfile in list
 set_db 	mov	[nkp_dash+0],eax	; save it (will be tested later in nkpatcher.asm)
 ;;;-------------------------------------
@@ -233,6 +234,149 @@ set_auto.
  	push	byte 7 			; led_mode
  	push	byte 20h		; pic_address
  	call	dword [HalWriteSMBusValue]
+	ret
+
+;;;--------------------------------------------------------------------------
+;;;	udma_set (1.2 U26): UDMA in nkpatcher.ini (UDMA_MODE in config.inc)
+;;;	2 = the mode of the kernel (UDMA 2, 33 MB/s): nothing is done.
+;;;	3 / 4 / 5 = UDMA 3 / 4 / 5 (44 / 66 / 100 MB/s) for the hard disk
+;;;	(primary master), only if the tray is closed: booting with the tray
+;;;	open always keeps UDMA 2 (to fix a bad UDMA from NKPConfig).
+;;;	The kernel sets the UDMA mode only in its INIT code (gone after the
+;;;	boot) and never again, so it is done here, once, at every cold boot:
+;;;	 1. IDENTIFY DEVICE: the modes the disk has (word 88). If it has not
+;;;	    the mode asked, the highest one it has (UDMA 2: nothing).
+;;;	 2. SET FEATURES 03h (transfer mode) = 40h + mode. If the disk says
+;;;	    no, nothing more is changed (UDMA 2 stays).
+;;;	 3. SET FEATURES 66h: keep it after a soft reset (the kernel resets
+;;;	    the channel after an error and does not set the mode again).
+;;;	 4. MCPX IDE (PCI 0:9.0), register 63h (UDMA timing of the primary
+;;;	    master, like the nForce driver of Linux): C4h / C5h / C6h.
+;;;	All with the interrupts off (cli) and nIEN set, so the kernel sees
+;;;	nothing. The DVD (slave) is not touched.
+;;;	UDMA 3 or more needs an 80-wire cable: with the original 40-wire
+;;;	cable it can damage the data on the disk.
+;;;--------------------------------------------------------------------------
+udma_set:
+	movzx	eax,byte [udma_mode]
+	cmp	al,2
+	jbe	near .ret		; 2: the kernel's UDMA 2
+	cmp	al,5
+	ja	near .ret
+	pushad
+	mov	ebp,esp
+	sub	esp,516			; [ebp-516] IDENTIFY, [ebp-4] tray
+	lea	eax,[ebp-4]
+	mov	dword [eax],0
+	push	eax
+	push	byte 0
+	push	byte 3			; tray state
+	push	byte 20h
+	call	dword [HalReadSMBusValue]
+	mov	al,[ebp-4]
+	cmp	al,40h			; closed, no disc
+	je	short .closed
+	cmp	al,60h			; closed, disc
+	jne	near .out		; open (or moving): UDMA 2
+.closed:
+	pushfd
+	cli
+	mov	dx,3F6h
+	mov	al,2			; nIEN: no interrupt from the disk
+	out	dx,al
+	mov	dx,1F6h
+	mov	al,0A0h			; master
+	out	dx,al
+	call	.wait
+	jc	near .end
+	mov	dx,1F7h
+	mov	al,0ECh			; IDENTIFY DEVICE
+	out	dx,al
+	call	.wait
+	jc	near .end
+	mov	dx,1F7h
+	in	al,dx
+	test	al,21h			; ERR / DF
+	jnz	near .end
+	test	al,8			; DRQ: data ready
+	jz	near .end
+	lea	edi,[ebp-516]
+	mov	ecx,256
+	mov	dx,1F0h
+	rep	insw
+	call	.wait
+	test	byte [ebp-516+53*2],4	; word 88 is valid
+	jz	near .end
+	movzx	eax,byte [ebp-516+88*2]	; UDMA modes of the disk (bits 0-6)
+	movzx	ebx,byte [udma_mode]
+.fit:	bt	eax,ebx
+	jc	short .mode
+	dec	ebx
+	cmp	ebx,byte 2
+	ja	short .fit
+	jmp	near .end		; up to UDMA 2 only: nothing
+.mode:	mov	al,3			; set transfer mode
+	mov	ah,bl
+	add	ah,40h			; UDMA n
+	call	.feat
+	jc	near .end		; the disk said no: UDMA 2 stays
+	mov	al,66h			; keep it after a soft reset
+	call	.feat
+	mov	dx,0CF8h
+	mov	eax,80004860h		; PCI bus 0, device 9, function 0, 60h
+	out	dx,eax
+	mov	dx,0CFFh		; register 63h: primary master
+	mov	al,[udma_timing+ebx-3]
+	out	dx,al
+.end:	mov	dx,1F7h
+	in	al,dx			; clear the interrupt of the disk
+	mov	dx,3F6h
+	xor	al,al			; interrupts of the disk on again
+	out	dx,al
+	popfd
+.out:	mov	esp,ebp
+	popad
+.ret:	ret
+
+;;;	SET FEATURES: AL = feature, AH = sector count. CF = 1 if not done
+.feat:	mov	dx,1F1h
+	out	dx,al
+	inc	edx			; 1F2h
+	mov	al,ah
+	out	dx,al
+	mov	dx,1F6h
+	mov	al,0A0h
+	out	dx,al
+	inc	edx			; 1F7h
+	mov	al,0EFh			; SET FEATURES
+	out	dx,al
+	call	.wait
+	jc	short .fx
+	mov	dx,1F7h
+	in	al,dx
+	test	al,21h			; ERR / DF
+	jz	short .fx		; (CF = 0)
+	stc
+.fx:	ret
+
+;;;	wait until the disk is not busy. CF = 1 if it takes too long
+.wait:	push	ecx
+	mov	dx,3F6h			; alternate status
+	in	al,dx			; (the status is valid after 400 ns)
+	in	al,dx
+	in	al,dx
+	in	al,dx
+	mov	ecx,400000h		; (about 4 s)
+.w:	in	al,dx
+	test	al,80h			; BSY
+	jz	short .ok
+	dec	ecx
+	jnz	short .w
+	pop	ecx
+	stc
+	ret
+.ok:	pop	ecx
+	clc
 	ret
 
 %ifdef	CLOCK_MIN
@@ -617,6 +761,9 @@ nkp_dash	dd 0,0,0,0 			; pointer to dash , len of dash str
 byte_pnt        dd 0,1
 igr_led		dd 0,0
 igr_masks	dd IGR_MASK_DASH, IGR_MASK_GAME, IGR_MASK_FULL	; nkpatcher.ini
+udma_mode	db UDMA_MODE			; 1.2 U26: nkpatcher.ini UDMA
+udma_timing	db 0C4h, 0C5h, 0C6h		; MCPX UDMA 3, 4, 5
+		db 0, 0, 0, 0
 ;------------------------------
 options:		; ****** options (fixed at compile time)
 	dd	FAN_SPEED, TRAY_VAL, NKP_LED_COLOR, ALTDASH_LED_COLOR

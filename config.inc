@@ -87,6 +87,14 @@
 ;;;   REPEATMODE in nkpatcher.ini changes it.
 %define REPEAT_MODE	1
 ;;;---------------------------------------------------------------------------
+;;; UDMA_MODE (1.2 U26): UDMA of the hard disk. 2 = the kernel's (UDMA 2,
+;;;   33 MB/s, nothing is done). 3 / 4 / 5 = UDMA 3 / 4 / 5 (44 / 66 / 100
+;;;   MB/s), only if the disk has it and the tray is closed at boot (tray
+;;;   open = always UDMA 2). UDMA 3 or more needs an 80-wire cable: with the
+;;;   original 40-wire cable it can damage the data on the disk.
+;;;   UDMA in nkpatcher.ini changes it.
+%define UDMA_MODE	2
+;;;---------------------------------------------------------------------------
 ;;; tray boot enable (dual boot)
 %define TRAY_BOOT 
 ;;; close the tray at boot (also after tray booting the open dash)
@@ -123,7 +131,7 @@
 ;;;---------------------------------------------------------------------------
 %define RESCUE_DASH1	DRIVE_C_REAL,'rescuedash\default.xbe'
 %define RESCUE_DASH2	DRIVE_C,'rescuedash\default.xbe'
-%define RESCUE_DASH3	DRIVE_E,'tdata\21585554\unleashx.xbe'
+%define RESCUE_DASH3	DRIVE_E,'tdata\rescuedash\default.xbe'
 ;;;---------------------------------------------------------------------------
 ;;;   NKP12 files: folder (NKP12_DIR, must end with \) + file names
 ;;;
