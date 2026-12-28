@@ -1,5 +1,5 @@
 =============================================================================
- NKPatcher 1.2 (U25) - changes from NKPatcher 11 U04
+ NKPatcher 1.2 (U26) - changes from NKPatcher 11 U04
  soilengreen and Claude (Anthropic) 2026
 =============================================================================
 
@@ -10,7 +10,7 @@
  * Read at boot, before anything is patched. Up to 8 KB of it is read.
  * Keys:
      LED, FAN, VIDEO (default / force 480p / VGA), FLICKER, SHADOWC,
-     HDD (F or F+G), BIOSCHECK, DASH, DUALBOOT, LED_DUALBOOT,
+     HDD (F or F+G), UDMA, BIOSCHECK, DASH, DUALBOOT, LED_DUALBOOT,
      DASH_DUALBOOT, IGR_DASH, IGR_GAME, IGR_FULL, REPEATMODE
  * Missing or bad values are taken from config.inc.
  * Paths with C: E: F: G: X: Y: Z: or \Device\..., 127 characters at most.
@@ -72,7 +72,24 @@
 
 
 -----------------------------------------------------------------------------
- 5. IN-GAME RESET (configured like Cerbios)
+ 5. HARD DISK SPEED: UDMA (U26)
+-----------------------------------------------------------------------------
+ * UDMA = 2 (default): the kernel's UDMA 2 (33 MB/s), nothing is done.
+   UDMA = 3 / 4 / 5: UDMA 44 / 66 / 100 MB/s for the hard disk, if the
+   disk has it (otherwise the highest mode it has).
+ * The kernel sets the UDMA mode only in its INIT code and never again
+   (checked in the 5101 and 5838 kernels), so NKPatcher sets it once at
+   every cold boot: IDENTIFY, SET FEATURES (transfer mode, and keep it
+   after a soft reset) and the UDMA timing register of the MCPX IDE
+   controller. If the disk says no, nothing is changed.
+ * Only with the tray closed at boot: booting with the tray open always
+   keeps UDMA 2, to fix a bad setting with NKPConfig.
+ * UDMA 3 or more needs an 80-wire cable. With the original 40-wire cable
+   it can damage the data on the disk.
+
+
+-----------------------------------------------------------------------------
+ 6. IN-GAME RESET (configured like Cerbios)
 -----------------------------------------------------------------------------
  * Three button combinations, set in the ini:
      IGR_DASH  quick reboot to the dashboard
@@ -81,7 +98,7 @@
 
 
 -----------------------------------------------------------------------------
- 6. DASHBOARDS AND BOOT
+ 7. DASHBOARDS AND BOOT
 -----------------------------------------------------------------------------
  * Three normal dashboards, three with the tray open (dual boot) and three
    rescue dashboards with their own LED colour. The first one that exists
@@ -91,14 +108,14 @@
 
 
 -----------------------------------------------------------------------------
- 7. REMOVED
+ 8. REMOVED
 -----------------------------------------------------------------------------
  * Runtime config, PATCH_BACK, Xbox Live block, virtual EEPROM, tri boot,
    king boot, clock.xbe check and the old .bin settings files.
 
 
 -----------------------------------------------------------------------------
- 8. DEBUG OPTIONS (compile time, for tests only)
+ 9. DEBUG OPTIONS (compile time, for tests only)
 -----------------------------------------------------------------------------
    CCI_DEBUG_LOG  cci_log.txt, ring buffer of the CCI activity
    GAME_DEBUG     video_log.txt: every XBE started, every AvSetDisplayMode
@@ -108,14 +125,14 @@
 
 
 -----------------------------------------------------------------------------
- 9. BUILD
+ 10. BUILD
 -----------------------------------------------------------------------------
  * NASM 0.98 (make_nkp12.bat); every short / near jump is checked.
- * Output: evoxdash.xbe (habibi signed). XBE title: NKP-V12_U25.
+ * Output: evoxdash.xbe (habibi signed). XBE title: NKP-V12_U26.
 
 
 -----------------------------------------------------------------------------
- 10. CREDITS
+ 11. CREDITS
 -----------------------------------------------------------------------------
    rmenhal                 NKPatcher, UDE / UXE / ndure exploits
    Team EvolutionX         EvoX, M7, M8+, BIOS backup method
@@ -127,6 +144,8 @@
    Team Resurgent          CCI and the Hermes loader
    Yann Collet             LZ4
    XBpartitioner, Phoenix Bios Loader
+   Rocky5 (XBMC4Gamers)    the "480p Game Loaders", the clue that led
+                           to REPEATMODE
    soilengreen and Claude (Anthropic)   NKPatcher 1.2
 
 =============================================================================
