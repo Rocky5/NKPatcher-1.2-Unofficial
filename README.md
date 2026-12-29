@@ -1,5 +1,5 @@
 =============================================================================
- NKPatcher 1.2 (U26) - changes from NKPatcher 11 U04
+ NKPatcher 1.2 (U31) - changes from NKPatcher 11 U04
  soilengreen and Claude (Anthropic) 2026
 =============================================================================
 
@@ -62,7 +62,19 @@
      GPF_NOFORCE   the game chooses its mode (no forced 480p)
      GPF_FULLMODE  the kernel always does the full mode change
      GPF_FIELD     "which field is shown" is asked to the video chip
-   Kung Fu Chaos (NTSC) uses GPF_NOFORCE and plays fine in 480i.
+ * Kung Fu Chaos (NTSC) in 480p (U31)
+   With the picture forced to 480p the menus were fine, but the fights
+   showed a ghost image.
+     Cause: when a fight starts the game calls its own "field mode"
+            function: D3D Reset with a 640x240 back buffer and the FIELD
+            flag. Its D3D then asks AvSetDisplayMode for half the line
+            pitch, which in progressive gives the ghost image.
+     Fix:   the game's two calls to that function now call its "frame
+            mode" function (640x480, no FIELD), the one it uses for the
+            menus. The game draws whole frames all the time.
+   Forced: 480p all the time. Not forced: 480i, fine too. Found by
+   comparing the video registers of Cerbios 3.10 and NKPatcher with our
+   VDump tool, and by reading the game's code; our own patch.
  * Fixed bugs:
      - the flicker filter was always on;
      - the Macrovision patch also cancelled MACROVISION_COMMIT;
@@ -128,7 +140,7 @@
  10. BUILD
 -----------------------------------------------------------------------------
  * NASM 0.98 (make_nkp12.bat); every short / near jump is checked.
- * Output: evoxdash.xbe (habibi signed). XBE title: NKP-V12_U26.
+ * Output: evoxdash.xbe (habibi signed). XBE title: NKP-V12_U31.
 
 
 -----------------------------------------------------------------------------
@@ -146,6 +158,8 @@
    XBpartitioner, Phoenix Bios Loader
    Rocky5 (XBMC4Gamers)    the "480p Game Loaders", the clue that led
                            to REPEATMODE
+   Sifaw99                 the first Kung Fu Chaos 480p patch, the
+                           starting point of the fix
    soilengreen and Claude (Anthropic)   NKPatcher 1.2
 
 =============================================================================
