@@ -739,8 +739,25 @@ gp_table:
 	;; again: in any forced 480p (NKPatcher, M8+...) the field rendering
 	;; shows ghosting, so it is not forced and stays in 480i (it also does
 	;; not see the 480p tick of the MS dashboard).
-	dd	4D530031h, 0
-	db	0, GPF_NOFORCE, 0, 0
+	;; U27-U30 tests: with the picture forced to 480p the fights showed
+	;; ghosting (half pitch) or half a screen (whole pitch). U31: FIXED.
+	;; When a fight starts the game calls its "field mode" function
+	;; (0C6E30h): D3D Reset with a 640x240 back buffer and the FIELD present
+	;; flag (its D3D then halves the pitch for AvSetDisplayMode). Its two
+	;; calls (15DF0Fh, 15DF69h) now call the "frame mode" function (0C6C30h,
+	;; 640x480, no FIELD), the one the game uses for the menus: it draws
+	;; whole frames all the time. Forced: 480p all the time. Not forced:
+	;; 480i, well too. GPF_NOFORCE taken out.
+	;; Old: mov esi,[38DA6Ch] / call 0C6E30h
+	;; New: push dword [38DA6Ch] / call 0C6C30h (its argument is on the stack)
+	dd	4D530031h, 15DF0Fh
+	db	11, 0, 0, 0
+	db	8Bh,35h,6Ch,0DAh,38h,0, 0E8h,16h,8Fh,0F6h,0FFh
+	db	0FFh,35h,6Ch,0DAh,38h,0, 0E8h,16h,8Dh,0F6h,0FFh
+	dd	4D530031h, 15DF69h
+	db	11, 0, 0, 0
+	db	8Bh,35h,6Ch,0DAh,38h,0, 0E8h,0BCh,8Eh,0F6h,0FFh
+	db	0FFh,35h,6Ch,0DAh,38h,0, 0E8h,0BCh,8Ch,0F6h,0FFh
 	dd	0			; end of the table
 patchgame_end:
 %endif

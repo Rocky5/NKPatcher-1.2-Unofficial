@@ -1,5 +1,5 @@
 --------------------
-NKPatcher 1.2 - U26
+NKPatcher 1.2 - U31
   soilengreen and Claude (Anthropic) 2026
   (basado en NKPatcher 11 Unofficial, version recortada U05)
   Todos los cambios desde la 11 U04, ordenados: CAMBIOS_1.1U04_a_1.2.txt
@@ -31,10 +31,37 @@ CREDITS
  * Rocky5 (XBMC4Gamers): the "480p Game Loaders" (CDX / EvoX / PD1), the
    clue that led to REPEATMODE (the scrambled picture of some games in
    480p on a v1.6 Xbox).
+ * Sifaw99: the first Kung Fu Chaos 480p patch (menus in 480p), the
+   starting point of the Kung Fu Chaos fix.
  * soilengreen and Claude (Anthropic) (2026): NKPatcher 1.2.
 
  If any credit is missing or wrong, please accept my apologies and let me
  know so I can correct it.
+--------------------
+Version 1.2 U31
+
+ * Kung Fu Chaos (NTSC, 4D530031) ARREGLADO: en 480p forzado se ve bien y
+   en 480p todo el rato, tambien en los combates. Sin forzar, 480i bien.
+ * Causa: al empezar el combate el juego llama a su funcion de "modo
+   campos" (0C6E30h): D3D Reset con un back buffer de 640x240 y el flag
+   FIELD; su D3D pide entonces AvSetDisplayMode con la mitad del pitch
+   (500h en vez de A00h). En progresivo eso daba la imagen fantasma.
+ * Parche en memoria (GAME_PATCHES): las dos llamadas a esa funcion
+   (15DF0Fh y 15DF69h) llaman a la de "modo imagen" (0C6C30h, 640x480 sin
+   FIELD), la misma que usa el juego en los menus. Se comprueban los 11
+   bytes de cada sitio. Kung Fu Chaos ya no lleva GPF_NOFORCE. Codigo
+   nuestro.
+ * Pruebas que llevaron hasta aqui (no publicadas): U27 (parche de
+   Sifaw99: menus en 480p, combates en 480i), U28 (pitch entero en
+   patchvideoprogr: media pantalla), U29 (descartada, colgaba), U30 (el
+   parche bueno). VDump 1.0 (registros de video de Cerbios 3.10 y de
+   NKPatcher) para comparar.
+ * patchvideoprogr igual que en la U26 (sin el arreglo de pitch de la
+   U28) y GAME_DEBUG desactivado.
+ * Creditos: Sifaw99, por el primer parche de Kung Fu Chaos (el punto de
+   partida).
+ * Titulo del XBE NKP-V12_U31.
+
 --------------------
 Version 1.2 U26
 

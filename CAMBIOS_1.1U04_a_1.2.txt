@@ -10,7 +10,7 @@
           ->  1.2 U22 (nkpatcher.ini hasta 8 KB)
           ->  1.2 U23 (lecturas CCI en un hilo propio)
           ->  1.2 U24 (evoxdash.xbe)  ->  1.2 U25 (REPEATMODE)
-          ->  1.2 U26 (UDMA)
+          ->  1.2 U26 (UDMA)  ->  1.2 U31 (Kung Fu Chaos en 480p)
  Desde la 1.2 cada cambio sube el numero: U01, U02...
  Se compila con NASM 0.98 (make_nkp12.bat): todos los saltos hacia delante
  llevan short/near explicito cuando hace falta.
@@ -199,6 +199,11 @@
    VIDEO (0/1/2), FLICKER (0, 1-5), SHADOWC (1/0), DUALBOOT (1/0) y la
    clave nueva HDD (1 = F, 2 = F + G; PARTITION_METHOD en tiempo de
    ejecucion). Kung Fu Chaos con GPF_NOFORCE (GAME_PATCHES activado).
+ * Kung Fu Chaos (1.2 U31): ARREGLADO en 480p. Las dos llamadas del juego
+   a su funcion de "modo campos" (0C6E30h, back buffer 640x240 y flag
+   FIELD; su D3D pedia AvSetDisplayMode con medio pitch) llaman a la de
+   "modo imagen" (0C6C30h, 640x480), la de los menus: 15DF0Fh y 15DF69h.
+   Forzado: 480p todo el rato; sin forzar: 480i. Sin GPF_NOFORCE.
  * IGR (1.2 U12), como en Cerbios: IGR_DASH (67CD), IGR_GAME (467C) e
    IGR_FULL (467D) en nkpatcher.ini, una cifra hex por boton. Reinicio
    rapido al dash, al juego en marcha o reinicio completo. Quitados
@@ -257,7 +262,7 @@
 -----------------------------------------------------------------------------
  5. VERSION, NOMBRES Y CREDITOS
 -----------------------------------------------------------------------------
- * Titulo del XBE: NKP-V12_U26 (antes U25, U24, U23, U22, U21, U20, U19, U18, U17, U16, U15, U14, U13, U12, U11, U10, U09, U08, U07, U06, U05, U04, U03, U02, U01, U00, NKP-V11_U05, U05B, U05C).
+ * Titulo del XBE: NKP-V12_U31 (antes U26, U25, U24, U23, U22, U21, U20, U19, U18, U17, U16, U15, U14, U13, U12, U11, U10, U09, U08, U07, U06, U05, U04, U03, U02, U01, U00, NKP-V11_U05, U05B, U05C).
  * make_nkp12.bat / make_nkp12_with_listing.bat (list_nkp12.txt). Desde la
    U24 generan evoxdash.xbe (antes default.xbe).
  * Carpeta de ficheros en la Xbox: E:\NKP12\ (nkpatcher.ini y cci_log.txt).
@@ -270,7 +275,8 @@
    (configuracion del IGR, Macrovision, ideas de GPF_FULLMODE/GPF_FIELD),
    Team Resurgent (CCI y loader Hermes), Yann Collet (LZ4), XBpartitioner,
    Phoenix Bios Loader, Rocky5 (XBMC4Gamers, los "480p Game Loaders", la
-   pista de REPEATMODE; desde la U26) y soilengreen y Claude (Anthropic)
+   pista de REPEATMODE; desde la U26), Sifaw99 (primer parche de Kung Fu
+   Chaos; desde la U31) y soilengreen y Claude (Anthropic)
    (1.2). Si falta
    o hay mal algun credito, disculpas y avisad para corregirlo. En el
    texto del XBE se anade ' IGR config: Team Cerbios '.
