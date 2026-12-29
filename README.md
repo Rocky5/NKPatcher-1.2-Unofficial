@@ -1,5 +1,5 @@
 =============================================================================
- NKPatcher 1.2 (U33) - changes from NKPatcher 11 U04
+ NKPatcher 1.2 (U34) - changes from NKPatcher 11 U04
  soilengreen and Claude (Anthropic) 2026
 =============================================================================
 
@@ -9,8 +9,8 @@
 -----------------------------------------------------------------------------
  * Read at boot, before anything is patched. Up to 8 KB of it is read.
  * Keys:
-     LED, FAN, VIDEO (default / force 480p / VGA), FLICKER, SHADOWC,
-     HDD (F or F+G), UDMA, BIOSCHECK, DASH, DUALBOOT, LED_DUALBOOT,
+     LED, FAN, VIDEO (default / force 480p / VGA / auto), FLICKER,
+     SHADOWC, HDD (F or F+G), UDMA, BIOSCHECK, DASH, DUALBOOT, LED_DUALBOOT,
      DASH_DUALBOOT, IGR_DASH, IGR_GAME, IGR_FULL, REPEATMODE
  * Missing or bad values are taken from config.inc.
  * Paths with C: E: F: G: X: Y: Z: or \Device\..., 127 characters at most.
@@ -58,6 +58,13 @@
             second call takes the short way.
    Rocky5's "480p Game Loaders" are no longer needed. Tested with 480p and
    with 720p enabled, a 720p game and Kung Fu Chaos (no change).
+ * VIDEO = 3, auto (U34)
+   Some games ask for 480i even with 480p on in the dashboard, and look
+   perfect when forced (Antz Extreme Racing, SpongeBob, Broken Sword,
+   Catwoman, MetalDungeon, Family Guy, Hitman 2, Metal Slug 3, I-Ninja...).
+   VIDEO = 3 forces 480p only if 480p is on in the dashboard (read from the
+   EEPROM at boot); if not, nothing is forced. It is the default
+   (config.inc and NKPConfig 2.22).
  * Per-game flags in the patch table:
      GPF_NOFORCE   the game chooses its mode (no forced 480p)
      GPF_FULLMODE  the kernel always does the full mode change
@@ -145,13 +152,13 @@
  10. BUILD
 -----------------------------------------------------------------------------
  * NASM 0.98 (make_nkp12.bat); every short / near jump is checked.
- * Output: evoxdash.xbe (habibi signed). XBE title: NKP-V12_U33.
+ * Output: evoxdash.xbe (habibi signed). XBE title: NKP-V12_U34.
 
 
 -----------------------------------------------------------------------------
  11. CREDITS
 -----------------------------------------------------------------------------
-   rmenhal                 NKPatcher, UDE / UXE / ndure exploits
+   rmenhal                 NKPatcher, UDE / UXE / NDURE exploits
    Team EvolutionX         EvoX, M7, M8+, BIOS backup method
    oz_paulb                LBA48
    Xman954                 NKPatcher 1.1
