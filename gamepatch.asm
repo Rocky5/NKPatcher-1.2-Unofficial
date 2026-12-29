@@ -758,6 +758,17 @@ gp_table:
 	db	11, 0, 0, 0
 	db	8Bh,35h,6Ch,0DAh,38h,0, 0E8h,0BCh,8Eh,0F6h,0FFh
 	db	0FFh,35h,6Ch,0DAh,38h,0, 0E8h,0BCh,8Ch,0F6h,0FFh
+	;; U33: 0C652Dh, the video setup made when the game starts: the
+	;; INTERLACED flag (20h) taken out (the byte of the old default.xbe
+	;; patch, also Sifaw99's first site; U03-U04, removed in U05 because
+	;; without the fix above it only worked with Cerbios). Now the game
+	;; chooses 480p by itself when 480p is enabled in the dashboard.
+	;; Tested: forced -> 480p; not forced + 480p tick -> 480p; not forced,
+	;; no 480p tick -> 480i. Always fine.
+	dd	4D530031h, 0C652Dh
+	db	8, 0, 0, 0
+	db	0C7h,44h,24h,18h,20h,0,0,0
+	db	0C7h,44h,24h,18h,0,0,0,0
 	dd	0			; end of the table
 patchgame_end:
 %endif

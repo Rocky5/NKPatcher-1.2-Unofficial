@@ -11,6 +11,7 @@
           ->  1.2 U23 (lecturas CCI en un hilo propio)
           ->  1.2 U24 (evoxdash.xbe)  ->  1.2 U25 (REPEATMODE)
           ->  1.2 U26 (UDMA)  ->  1.2 U31 (Kung Fu Chaos en 480p)
+          ->  1.2 U33 (Kung Fu Chaos elige 480p sin forzar)
  Desde la 1.2 cada cambio sube el numero: U01, U02...
  Se compila con NASM 0.98 (make_nkp12.bat): todos los saltos hacia delante
  llevan short/near explicito cuando hace falta.
@@ -204,6 +205,10 @@
    FIELD; su D3D pedia AvSetDisplayMode con medio pitch) llaman a la de
    "modo imagen" (0C6C30h, 640x480), la de los menus: 15DF0Fh y 15DF69h.
    Forzado: 480p todo el rato; sin forzar: 480i. Sin GPF_NOFORCE.
+ * Kung Fu Chaos (1.2 U33): vuelve el parche de 0C652Dh (quita el flag de
+   entrelazado de la configuracion de video del arranque; el de la U03).
+   Con el arreglo de la U31 ya funciona sin Cerbios: forzado -> 480p;
+   sin forzar con 480p en el dash -> 480p; sin 480p en el dash -> 480i.
  * IGR (1.2 U12), como en Cerbios: IGR_DASH (67CD), IGR_GAME (467C) e
    IGR_FULL (467D) en nkpatcher.ini, una cifra hex por boton. Reinicio
    rapido al dash, al juego en marcha o reinicio completo. Quitados
@@ -262,7 +267,7 @@
 -----------------------------------------------------------------------------
  5. VERSION, NOMBRES Y CREDITOS
 -----------------------------------------------------------------------------
- * Titulo del XBE: NKP-V12_U31 (antes U26, U25, U24, U23, U22, U21, U20, U19, U18, U17, U16, U15, U14, U13, U12, U11, U10, U09, U08, U07, U06, U05, U04, U03, U02, U01, U00, NKP-V11_U05, U05B, U05C).
+ * Titulo del XBE: NKP-V12_U33 (antes U32, U31, U30, U29, U28, U27, U26, U25, U24, U23, U22, U21, U20, U19, U18, U17, U16, U15, U14, U13, U12, U11, U10, U09, U08, U07, U06, U05, U04, U03, U02, U01, U00, NKP-V11_U05, U05B, U05C).
  * make_nkp12.bat / make_nkp12_with_listing.bat (list_nkp12.txt). Desde la
    U24 generan evoxdash.xbe (antes default.xbe).
  * Carpeta de ficheros en la Xbox: E:\NKP12\ (nkpatcher.ini y cci_log.txt).

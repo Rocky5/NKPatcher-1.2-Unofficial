@@ -1,5 +1,5 @@
 --------------------
-NKPatcher 1.2 - U31
+NKPatcher 1.2 - U33
   soilengreen and Claude (Anthropic) 2026
   (basado en NKPatcher 11 Unofficial, version recortada U05)
   Todos los cambios desde la 11 U04, ordenados: CAMBIOS_1.1U04_a_1.2.txt
@@ -37,6 +37,32 @@ CREDITS
 
  If any credit is missing or wrong, please accept my apologies and let me
  know so I can correct it.
+--------------------
+Version 1.2 U33
+
+ * Kung Fu Chaos: el arreglo de la U31 (combates en "modo imagen") mas el
+   parche de 0C652Dh probado en la U32: el juego elige 480p el solo.
+     VIDEO forzado                      -> 480p todo el rato
+     sin forzar, 480p marcado en el dash -> 480p todo el rato
+     sin forzar, sin 480p en el dash     -> 480i
+   Todo perfecto en las tres pruebas.
+ * El parche de 0C652Dh (el byte del antiguo parche del default.xbe) ya se
+   probo en la U03-U04 y se quito en la U05: sin el arreglo de los
+   combates solo funcionaba con Cerbios debajo.
+ * GAME_DEBUG desactivado. Titulo del XBE NKP-V12_U33.
+
+--------------------
+Version 1.2 U32 (prueba, con GAME_DEBUG)
+
+ * Kung Fu Chaos: ademas del arreglo de la U31, se quita el flag de
+   entrelazado (20h) en 0C652Dh, la configuracion de video que prepara el
+   juego al arrancar (el byte del antiguo parche del default.xbe, que solo
+   funcionaba con Cerbios, y el primer sitio de Sifaw99). Con la U31 el
+   juego ya no pasa a "modo campos" en los combates, asi que deberia
+   elegir 480p el solo (sin forzar) con 480p marcado en el dashboard.
+ * Se comprueban los 8 bytes antes de parchear.
+ * GAME_DEBUG activado. Titulo del XBE NKP-V12_U32.
+
 --------------------
 Version 1.2 U31
 
