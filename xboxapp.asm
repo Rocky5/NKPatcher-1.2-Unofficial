@@ -25,6 +25,7 @@
 kernel_thunk:	
 AvGetSavedDataAddress:		dd	0x80000000 + 1
 AvSetSavedDataAddress:		dd	0x80000000 + 4
+ExQueryNonVolatileSetting:	dd	0x80000000 + 24
 HalReadSMBusValue:		dd	0x80000000 + 45
 HalReturnToFirmware:		dd	0x80000000 + 49
 HalWriteSMBusValue:		dd	0x80000000 + 50

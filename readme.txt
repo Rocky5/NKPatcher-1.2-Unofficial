@@ -1,5 +1,5 @@
 --------------------
-NKPatcher 1.2 - U33
+NKPatcher 1.2 - U34
   soilengreen and Claude (Anthropic) 2026
   (basado en NKPatcher 11 Unofficial, version recortada U05)
   Todos los cambios desde la 11 U04, ordenados: CAMBIOS_1.1U04_a_1.2.txt
@@ -37,6 +37,26 @@ CREDITS
 
  If any credit is missing or wrong, please accept my apologies and let me
  know so I can correct it.
+--------------------
+Version 1.2 U34
+
+ * VIDEO = 3 (AUTO) en nkpatcher.ini: fuerza 480p (como VIDEO = 1) solo
+   si el 480p esta marcado en el dashboard. NKPatcher lo lee de la EEPROM
+   al arrancar (XC_VIDEO, flag XC_VIDEO_FLAGS_HDTV_480p). Si no esta
+   marcado, o no se puede leer, no fuerza nada (como VIDEO = 0). Hace
+   falta cable de componentes, como en VIDEO = 1.
+ * Para los juegos que piden 480i aunque el 480p este marcado en el
+   dashboard (y forzados se ven bien): Antz Extreme Racing, SpongeBob
+   SquarePants, Broken Sword: The Sleeping Dragon, Catwoman, MetalDungeon,
+   Family Guy, Hitman 2, Metal Slug 3, I-Ninja...
+ * GPF_NOFORCE se sigue respetando. Kung Fu Chaos va bien forzado (U33).
+ * Valor por defecto (sin nkpatcher.ini o sin la clave VIDEO): 480p auto.
+   config.inc trae activados VIDEO_FORCE_PROGRESSIVE y VIDEO_AUTO, igual
+   que el valor por defecto de NKPConfig 2.22. Nueva importacion del kernel: ExQueryNonVolatileSetting.
+ * Si se cambia la marca de 480p en el dashboard, vale desde el siguiente
+   arranque.
+ * Titulo del XBE NKP-V12_U34.
+
 --------------------
 Version 1.2 U33
 

@@ -14,7 +14,9 @@
 ;;;   (1.2 U17: these keys only take numbers)
 ;;;   FAN           = 64           0 = 20 %, or 20 to 100 (%)
 ;;;   VIDEO         = 0            0 don't touch, 1 force 480p (component),
-;;;                                2 VGA = RGB + 480p
+;;;                                2 VGA = RGB + 480p, 3 AUTO = force 480p
+;;;                                only if 480p is on in the dashboard
+;;;                                (read from the EEPROM at boot, 1.2 U34)
 ;;;   FLICKER       = 0            0 don't touch, 1 to 5 force it
 ;;;   SHADOWC       = 1            1 on / 0 off
 ;;;   DASH          = E:\dashboards\unleashx\default.xbe
@@ -353,11 +355,18 @@ cfg_fan:				; 0 = 20 %, 20..100 = %
 .set:	mov	[options+0],eax
 .x:	ret
 
-cfg_video:				; 0 nothing, 1 480p, 2 VGA
+cfg_video:				; 0 nothing, 1 480p, 2 VGA, 3 auto
 	call	cfg_dec
 	jc	short .x
-	cmp	eax,byte 2
+	cmp	eax,byte 3
 	ja	short .x
+	mov	byte [vid_auto],0
+	jb	short .notauto
+	mov	byte [vid_auto],1	; 3 = auto: 480p, checked at boot
+	mov	eax,1
+	jmp	short .set
+.notauto:
+	cmp	eax,byte 2
 	jb	short .set		; 0 or 1: as is
 	mov	eax,3			; 2 = VGA: RGB + progressive
 .set:	and	dword [options+20],byte ~3	; progressive and RGB off

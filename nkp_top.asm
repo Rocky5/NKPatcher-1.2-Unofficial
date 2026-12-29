@@ -104,6 +104,7 @@ go_nkp: mov	eax, [options+8]	; nkp led color "closed"
 	mov     [igr_led+0],eax		; save igr color
 	call    set_led	 
 	call	udma_set		; 1.2 U26: UDMA 3-5 (only tray closed)
+	call	video_auto		; 1.2 U34: VIDEO = 3 (AUTO)
 	lea	eax,[DB1]		; first dashfile in list
 set_db 	mov	[nkp_dash+0],eax	; save it (will be tested later in nkpatcher.asm)
 ;;;-------------------------------------
@@ -257,6 +258,30 @@ set_auto.
 ;;;	UDMA 3 or more needs an 80-wire cable: with the original 40-wire
 ;;;	cable it can damage the data on the disk.
 ;;;--------------------------------------------------------------------------
+;;;-------------------------------------
+;;; 1.2 U34: VIDEO = 3 (AUTO). The 480p forcing stays only if 480p is on in
+;;; the dashboard: XC_VIDEO (EEPROM setting 8) has XC_VIDEO_FLAGS_HDTV_480p
+;;; (00080000h). If it is off, or the setting can't be read, no forcing
+;;; (as VIDEO = 0). Some games ask 480i even with 480p on in the dashboard
+;;; (Antz Extreme Racing, SpongeBob, Broken Sword, Catwoman, Hitman 2...).
+;;;-------------------------------------
+video_auto:
+	cmp	byte [vid_auto],0
+	je	short .x
+	mov	dword [nvs_val],0
+	push	dword nvs_len		; ResultLength
+	push	byte 4			; ValueLength
+	push	dword nvs_val		; Value
+	push	dword nvs_type		; Type
+	push	byte 8			; XC_VIDEO
+	call	dword [ExQueryNonVolatileSetting]
+	test	eax,eax
+	js	short .off		; not read: no forcing
+	test	dword [nvs_val],00080000h
+	jnz	short .x		; 480p on: keep forcing
+.off:	and	dword [options+20],byte ~1	; no progressive forcing
+.x:	ret
+
 udma_set:
 	movzx	eax,byte [udma_mode]
 	cmp	al,2
@@ -762,6 +787,15 @@ byte_pnt        dd 0,1
 igr_led		dd 0,0
 igr_masks	dd IGR_MASK_DASH, IGR_MASK_GAME, IGR_MASK_FULL	; nkpatcher.ini
 udma_mode	db UDMA_MODE			; 1.2 U26: nkpatcher.ini UDMA
+%ifdef VIDEO_AUTO
+vid_auto	db 1				; 1.2 U34: VIDEO = 3 (AUTO)
+%else
+vid_auto	db 0
+%endif
+	align 4
+nvs_type	dd 0
+nvs_val		dd 0
+nvs_len		dd 0
 udma_timing	db 0C4h, 0C5h, 0C6h		; MCPX UDMA 3, 4, 5
 		db 0, 0, 0, 0
 ;------------------------------

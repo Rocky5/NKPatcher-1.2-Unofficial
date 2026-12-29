@@ -168,10 +168,16 @@
 ;;;           pack, progressive scan video output will be forced even if 480p
 ;;;           video support is disabled in msdash.
 ;;; 
-;;; Not enabled by default.
+;;; VIDEO_AUTO = (1.2 U34, with VIDEO_FORCE_PROGRESSIVE) the forcing is kept
+;;;           only if 480p video support is enabled in the dashboard (read
+;;;           from the EEPROM at boot). nkpatcher.ini: VIDEO = 3.
+;;;
+;;; Default (1.2 U34): VIDEO_FORCE_PROGRESSIVE + VIDEO_AUTO = "480p auto"
+;;; (nkpatcher.ini VIDEO = 3), the same default as NKPConfig 2.22.
 
 ;%define VIDEO_FORCE_RGB
-;%define VIDEO_FORCE_PROGRESSIVE
+%define VIDEO_FORCE_PROGRESSIVE
+%define VIDEO_AUTO
 
 ;;; Flicker Filter Patch (interlaced video only)
 ;;;
